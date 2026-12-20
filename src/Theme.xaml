@@ -1,0 +1,168 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Ink" Color="#152E38"/>
+    <SolidColorBrush x:Key="Secondary" Color="#5C7280"/>
+    <SolidColorBrush x:Key="Teal" Color="#007D73"/>
+    <Viewbox x:Key="Brand" x:Shared="False" Width="28" Height="28">
+        <Grid Width="64" Height="64">
+            <Border CornerRadius="15">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint=".85,1">
+                        <GradientStop Color="#14BCA4" Offset="0"/>
+                        <GradientStop Color="#006970" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Path Stroke="White" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" StrokeThickness="4.5"
+                  Data="M13,23 V18 Q13,13 18,13 H23 M41,13 H46 Q51,13 51,18 V23 M51,41 V46 Q51,51 46,51 H41 M23,51 H18 Q13,51 13,46 V41 M22,42 L32,21 42,42 M26,35 H38"/>
+        </Grid>
+    </Viewbox>
+    <Style x:Key="WindowBase" TargetType="Window">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="WindowStyle" Value="None"/>
+        <Setter Property="ResizeMode" Value="NoResize"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome CaptionHeight="0" GlassFrameThickness="1" ResizeBorderThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Small" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Secondary}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource Secondary}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="9,6"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="surface" Background="{TemplateBinding Background}" CornerRadius="8"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="surface" Property="Background" Value="#E6F5F2"/>
+                            <Setter Property="Foreground" Value="{StaticResource Teal}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="surface" Property="Opacity" Value=".7"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="surface" Property="Opacity" Value=".5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Primary" BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Background" Value="{StaticResource Teal}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="surface" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Background" Value="#006F68"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="surface" Property="Background" Value="#005D57"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="surface" Property="Opacity" Value=".48"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Padding" Value="10,7"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="item" CornerRadius="5" Padding="{TemplateBinding Padding}" Background="Transparent">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Teal}"/>
+                            <Setter TargetName="item" Property="Background" Value="#E9F8F4"/>
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="#F0F4F5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="MaxDropDownHeight" Value="265"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton x:Name="trigger" Focusable="False" ClickMode="Press" Cursor="Hand"
+                                      IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="box" BorderBrush="#D6E1E5" BorderThickness="1" Background="#FCFDFD" CornerRadius="8">
+                                        <Path Data="M0,0 L5,5 10,0" Stroke="#516976" StrokeThickness="1.5"
+                                              HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Teal}"/></Trigger>
+                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Teal}"/></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False" Margin="13,0,30,0" VerticalAlignment="Center"/>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" VerticalOffset="4">
+                            <Border Background="White" Padding="4" CornerRadius="8" BorderBrush="#CCDCDF" BorderThickness="1"
+                                    MinWidth="{Binding ActualWidth,ElementName=trigger}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Readout" TargetType="TextBox">
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Padding" Value="0,3"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="SelectionBrush" Value="#3ECCAD"/>
+        <Setter Property="AcceptsReturn" Value="True"/>
+    </Style>
+    <Geometry x:Key="FrameIcon">M7,2 H4 Q2,2 2,4 V7 M13,2 H16 Q18,2 18,4 V7 M2,13 V16 Q2,18 4,18 H7 M13,18 H16 Q18,18 18,16 V13 M5,10 H15</Geometry>
+    <Style x:Key="FramePath" TargetType="Path">
+        <Setter Property="Data" Value="{StaticResource FrameIcon}"/>
+        <Setter Property="StrokeThickness" Value="1.65"/>
+        <Setter Property="Stroke" Value="White"/>
+        <Setter Property="StrokeStartLineCap" Value="Round"/>
+        <Setter Property="StrokeEndLineCap" Value="Round"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+    </Style>
+</ResourceDictionary>
