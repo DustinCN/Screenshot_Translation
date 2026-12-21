@@ -39,18 +39,23 @@ internal static partial class Checks
         Check(home.Status.Text == "快捷键已就绪", "Ctrl + Alt + Q registered");
         using (var conflict = new Hotkeys())
             Check(!conflict.TrySet(Shortcut.Default), "conflict detection");
+        Check(home.AiMode.IsChecked == true && home.Privacy.Text.Contains("本机"), "offline selected");
         Render(home, "home.png");
         home.Exiting = true;
         home.Close();
         var result = new ResultWindow("auto","zh-CN");
-        result.Status.Text = "翻译完成";
-        result.SourceName.Text = "英语";
-        result.Original.Text = "Select the text you want to translate, then click inside the selection to confirm.";
-        result.Answer.Text = "选择要翻译的文字，然后单击选区内的任意位置进行确认。";
+        result.Status.Text = "本地 AI · 翻译完成";
+        result.SceneLabel.Text = "自动 · 游戏";
+        result.SceneButton.IsEnabled = true;
+        result.Original.Text = "Your party is full. Remove a player before entering the dungeon.";
+        result.Answer.Text = "你的队伍已满。请移除一名玩家后再进入地下城。";
         result.Progress.Visibility = Visibility.Collapsed;
         result.CopyAnswer.IsEnabled = result.CopyOriginal.IsEnabled = result.Retry.IsEnabled = true;
         Render(result, "result.png");
         result.Close();
+        var online = new ResultWindow("auto","zh-CN",false);
+        Check(online.SceneButton.Visibility == Visibility.Collapsed && online.Status.Text.Contains("Google"), "online mode visible");
+        online.Close();
 
         using var sample = new Bitmap(860,360);
         using (var g = Graphics.FromImage(sample))

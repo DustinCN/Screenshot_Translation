@@ -6,12 +6,16 @@
 
 <p>
   <img src="docs/home.png" alt="截译主窗口，显示全局快捷键和翻译方向" width="45%" align="top">
-  <img src="docs/result.png" alt="译文和可编辑原文的示例" width="45%" align="top">
+  <img src="docs/result.png" alt="本地 AI 自动判断游戏场景并在选区旁显示译文" width="45%" align="top">
 </p>
 
 ## 快速开始
 
-解压下载的 ZIP，双击 **截译.exe**。压缩包内已包含 .NET 运行时和文字识别模型。
+1. 下载并解压 **SnipTranslate-win-x64.zip**。程序包包含运行时和文字识别组件，AI 翻译模型单独下载。
+2. **本地 AI** 默认开启。从 [ModelScope](https://www.modelscope.cn/models/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/master/Qwen3-4B-Instruct-2507-Q4_K_M.gguf) 或 [Hugging Face](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf) 任选一处下载模型（约 2.5 GB），放入解压后的 `models` 文件夹，保留文件名 `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`。已有此模型可直接复用，详见[模型文件和校验值](使用说明.md#模型文件)。
+3. 双击 **截译.exe**。如只使用 **Google 在线**，可跳过第 2 步，启动后在主窗口切换模式。
+
+从旧版升级时，先在系统托盘中退出截译。替换程序后，原有的快捷键和语言设置会保留。
 
 | 操作 | 功能 |
 | --- | --- |
@@ -27,8 +31,8 @@
 ## 识别与隐私
 
 - 使用 [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR) 在本机识别选区内的文字。已用英语、日语、法语、韩语、俄语和德语样本测试。短句识别有误时，可以手动选择原文语言。
-- 截图不上传，程序不保存截图或翻译历史。确认后会将识别出的文字发送至 Google 翻译，重新翻译时会发送编辑后的文字。请避免选取敏感信息。
-- 翻译依赖网络和 Google 网页翻译接口。连接失败时仍可以复制原文，稍后重试。
+- **本地 AI** 通过 [LLamaSharp](https://github.com/SciSharp/LLamaSharp) 和 [llama.cpp](https://github.com/ggml-org/llama.cpp) 运行 [Qwen3-4B-Instruct-2507](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF)，自动判断本次选区的场景，可在结果中手动切换场景重译。文字和截图留在本机，失败时不会自动联网。
+- **Google 在线** 将识别或修改后的文字发给 Google 翻译，不上传截图。两种模式都不保存翻译历史。
 
 ## 开发
 

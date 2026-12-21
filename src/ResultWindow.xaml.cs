@@ -1,6 +1,8 @@
 using System;
 using System.Drawing;
 using System.Net.Http;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,13 +24,19 @@ internal partial class ResultWindow : Window
     private readonly string target;
     private readonly CancellationTokenSource lifetime = new();
     private bool busy = true;
+    private readonly bool local;
+    private string scene = "自动";
+    private int requestId;
     internal event Action? CaptureRequested;
 
-    internal ResultWindow(string source, string target)
+    internal ResultWindow(string source, string target, bool local = true)
     {
         InitializeComponent();
         this.source = source;
         this.target = target;
+        this.local = local;
+        SceneButton.Visibility = local ? Visibility.Visible : Visibility.Collapsed;
+        Status.Text = (local ? "本地 AI" : "Google") + " · 正在识别文字…";
         TargetName.Text = "译文  ·  " + LangOption.Label(target);
         SourceName.Text = LangOption.Label(source);
         Closed += (_, _) => { lifetime.Cancel(); lifetime.Dispose(); };
@@ -91,6 +99,7 @@ internal partial class ResultWindow : Window
         Progress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         Original.IsReadOnly = busy;
         Retry.IsEnabled = !busy && !string.IsNullOrWhiteSpace(Original.Text);
+        SceneButton.IsEnabled = local && Retry.IsEnabled;
         CopyOriginal.IsEnabled = !string.IsNullOrWhiteSpace(Original.Text);
         CopyAnswer.IsEnabled = !busy && Answer.Text.Length > 0;
     }
@@ -107,24 +116,57 @@ internal partial class ResultWindow : Window
     private async Task Translate()
     {
         var token = lifetime.Token;
-        Status.Text = "正在翻译…";
-        Feedback.Text = "仅上传识别出的文字";
+        int id = ++requestId;
+        Feedback.Text = local ? "仅在本机处理" : "仅上传识别出的文字";
+        Status.Text = !local ? "Google · 正在翻译…" : LocalTranslator.Shared.Loaded ? "本地 AI · 正在翻译…" : "本地 AI · 正在加载模型…";
+        SceneLabel.Text = scene == "自动" ? "自动判断" : scene;
+        Answer.Foreground = (System.Windows.Media.Brush)FindResource("Ink");
         Answer.Clear();
         Busy(true);
         try
         {
-            Translation result = await Translator.Translate(Original.Text, source, target, token);
-            if (token.IsCancellationRequested) return;
-            SourceName.Text = LangOption.Label(result.Source);
-            Status.Text = "翻译完成";
-            Answer.Foreground = (System.Windows.Media.Brush)FindResource("Ink");
-            Answer.Text = result.Text;
+            if (local)
+            {
+                var progress = new Progress<LocalResult>(update =>
+                {
+                    if (token.IsCancellationRequested || !busy || requestId != id) return;
+                    Status.Text = "本地 AI · 正在翻译…";
+                    Answer.Text = update.Text;
+                    ShowScene(update.Scene);
+                });
+                var translated = await LocalTranslator.Shared.Translate(Original.Text, source, target, scene, progress, token);
+                if (token.IsCancellationRequested) return;
+                ShowScene(translated.Scene);
+                Answer.Text = translated.Text;
+                Status.Text = "本地 AI · 翻译完成";
+            }
+            else
+            {
+                Translation result = await Translator.Translate(Original.Text, source, target, token);
+                if (token.IsCancellationRequested) return;
+                SourceName.Text = LangOption.Label(result.Source);
+                Status.Text = "Google · 翻译完成";
+                Answer.Text = result.Text;
+            }
+            Answer.ScrollToHome();
             Busy(false);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
         catch (Exception e)
         {
             if (token.IsCancellationRequested) return;
+            if (local)
+            {
+                string message = e switch
+                {
+                    System.IO.FileNotFoundException when !LocalTranslator.Available => "未找到完整模型。请检查程序旁的 models 文件夹，或参阅使用说明。",
+                    System.IO.InvalidDataException => e.Message,
+                    _ => "本地模型加载或翻译失败。请关闭占用显存的程序，检查模型与运行库后重试。"
+                };
+                Report("本地 AI · 翻译失败", message);
+                Feedback.Text = "原文未上传";
+                return;
+            }
             string reason = e switch
             {
                 OperationCanceledException => "翻译请求超时，请稍后重试。",
@@ -135,6 +177,31 @@ internal partial class ResultWindow : Window
             Report("翻译失败", reason);
         }
         Feedback.Text = "可修改原文后重译";
+    }
+
+    private void ShowScene(string detected)
+    {
+        SceneLabel.Text = scene != "自动" ? scene : detected == "自动" ? "自动判断" : "自动 · " + detected;
+    }
+
+    private void PickScene(object sender, RoutedEventArgs e)
+    {
+        if (busy || !local) return;
+        var menu = new ContextMenu { PlacementTarget = SceneButton, Placement = PlacementMode.Bottom };
+        foreach (string choice in LocalTranslator.Scenes)
+        {
+            var item = new MenuItem { Header = choice == "自动" ? "自动判断" : choice, IsChecked = choice == scene };
+            item.Click += async (_, _) =>
+            {
+                if (!busy && IsVisible && Retry.IsEnabled && scene != choice)
+                {
+                    scene = choice;
+                    await Translate();
+                }
+            };
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
     }
 
     private void Edited(object sender, System.Windows.Controls.TextChangedEventArgs e)

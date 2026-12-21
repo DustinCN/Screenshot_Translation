@@ -60,7 +60,26 @@
                 </Grid>
             </Border>
             <TextBlock x:Name="Notice" TextWrapping="Wrap" Foreground="#A34419" FontSize="12" Margin="0,10,0,0" Visibility="Collapsed"/>
-            <Grid Margin="0,20,0,0">
+            <Border Margin="0,17,0,0" Background="#EAF1F2" CornerRadius="10" Padding="3">
+                <UniformGrid Columns="2">
+                    <RadioButton x:Name="AiMode" Style="{StaticResource Engine}" Checked="EngineChanged"
+                                 ToolTip="离线翻译，自动判断游戏、对话、界面和技术场景" AutomationProperties.Name="本地 AI">
+                        <StackPanel Orientation="Horizontal">
+                            <Path VerticalAlignment="Center" Margin="0,0,7,0" Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Data="M6,1 Q7,6 12,7 Q7,8 6,14 Q5,8 0,7 Q5,6 6,1 M13,0 L14,2 16,3 14,4 13,6 12,4 10,3 12,2 Z"/>
+                            <TextBlock Text="本地 AI"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="OnlineMode" Style="{StaticResource Engine}" Checked="EngineChanged"
+                                 ToolTip="仅将文字发送至 Google 翻译" AutomationProperties.Name="Google 在线翻译">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE774;" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Google 在线"/>
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+            </Border>
+            <Grid Margin="0,15,0,0">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/><ColumnDefinition/></Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Style="{StaticResource Small}" Text="原文语言" Margin="1,0,0,7"/>
@@ -86,7 +105,7 @@
                 <Button DockPanel.Dock="Right" Content="退出" FontSize="12" Padding="6,4" Click="ExitApp" ToolTip="退出程序并释放快捷键"/>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Style="{StaticResource Small}" Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,0,6,0"/>
-                    <TextBlock Style="{StaticResource Small}" Text="本机识别，仅将文字发送至 Google 翻译"/>
+                    <TextBlock x:Name="Privacy" Style="{StaticResource Small}"/>
                 </StackPanel>
             </DockPanel>
         </Border>

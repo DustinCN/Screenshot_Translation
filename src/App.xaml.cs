@@ -98,7 +98,7 @@ public partial class App : Application
             }
             using (crop)
             {
-                var popup = new ResultWindow(settings.Source, settings.Target);
+                var popup = new ResultWindow(settings.Source, settings.Target, settings.UseLocalAi);
                 result = popup;
                 popup.Closed += (_, _) => { if (result == popup) result = null; };
                 popup.CaptureRequested += Capture;
@@ -158,6 +158,7 @@ public partial class App : Application
         hotkeys?.Dispose();
         listener?.Unregister(null);
         wake?.Dispose();
+        LocalTranslator.Shared.Unload();
         if (modelLock.Wait(0)) recognizer.Dispose();
         base.OnExit(e);
     }

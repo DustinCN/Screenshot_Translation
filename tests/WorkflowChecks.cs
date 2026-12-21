@@ -18,6 +18,10 @@ internal static partial class Checks
     {
         var app = new App();
         app.InitializeComponent();
+        var settings = Field<Settings>(app, "settings");
+        settings.Source = "auto";
+        settings.Target = "zh-CN";
+        settings.UseLocalAi = true;
         using var sample = new Bitmap(480,112);
         using (var g = Graphics.FromImage(sample))
         using (var font = new Font("Segoe UI", 36, GraphicsUnit.Pixel))
@@ -59,7 +63,7 @@ internal static partial class Checks
             var overlay = Forms.Application.OpenForms.OfType<CaptureOverlay>().FirstOrDefault();
             try
             {
-                if (timeout.Elapsed.TotalSeconds > 26) throw new TimeoutException("phase " + phase);
+                if (timeout.Elapsed.TotalSeconds > 75) throw new TimeoutException("phase " + phase);
                 switch (phase)
                 {
                     case 0:
@@ -100,6 +104,7 @@ internal static partial class Checks
                         var popup = app.Windows.OfType<ResultWindow>().FirstOrDefault();
                         if (popup == null || popup.Progress.IsVisible) break;
                         Console.WriteLine(popup.Status.Text + " " + popup.Original.Text + " => " + popup.Answer.Text);
+                        Check(popup.Status.Text.Contains("本地 AI") && popup.SceneButton.IsEnabled, "local mode and scene selector");
                         Check(popup.Answer.Text.Contains('早') && popup.CopyAnswer.IsEnabled, "complete capture-to-translation flow");
                         popup.Close();
                         Finish();

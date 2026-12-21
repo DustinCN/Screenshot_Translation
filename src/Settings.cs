@@ -46,6 +46,7 @@ internal sealed class Settings
     public Shortcut Hotkey { get; set; } = Shortcut.Default;
     public string Source { get; set; } = "auto";
     public string Target { get; set; } = "zh-CN";
+    public bool UseLocalAi { get; set; } = true;
 
     private static readonly string Folder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SnipTranslate");

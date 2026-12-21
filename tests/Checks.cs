@@ -35,6 +35,7 @@ internal static partial class Checks
         var longText = new string('A', 1599) + "😀 日本語\n" + new string('b', 2350);
         var parts = Translator.Split(longText).ToArray();
         Check(string.Concat(parts) == longText && parts.All(p => !char.IsHighSurrogate(p[^1]) && p.Length <= 1600), "long translation segmentation");
+        if (args.Contains("ai")) { LocalChecks().GetAwaiter().GetResult(); return; }
         if (args.Contains("ui")) { InspectUi(); return; }
         if (args.Contains("flow")) { CheckFlow(); return; }
         using var ocr = new Recognizer();

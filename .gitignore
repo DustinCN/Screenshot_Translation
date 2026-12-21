@@ -7,3 +7,7 @@
 *.pdb
 .env
 .env.*
+models/
+*.gguf
+*.gguf.part
+*.gguf.chunks

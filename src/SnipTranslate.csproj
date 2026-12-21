@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>截译</AssemblyName>
+    <Version>1.1.0</Version>
     <RootNamespace>SnipTranslate</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Snip.ico</ApplicationIcon>
@@ -20,6 +21,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Checks" />
     <Resource Include="Snip.ico" />
+    <PackageReference Include="LLamaSharp" Version="1.1.2" />
+    <PackageReference Include="LLamaSharp.Backend.Vulkan.Windows" Version="1.1.2" />
     <PackageReference Include="Sdcb.SimdPaddleOCR" Version="3.0.0" />
     <PackageReference Include="Sdcb.SimdPaddleOCR.Models.ChineseV6Small" Version="1.0.0" />
     <PackageReference Include="Sdcb.SimdPaddleOCR.Models.KoreanV5" Version="1.0.1" />

@@ -28,6 +28,8 @@ internal partial class HomeWindow : Window
         TargetLanguage.ItemsSource = LangOption.Targets;
         SourceLanguage.SelectedValue = settings.Source;
         TargetLanguage.SelectedValue = settings.Target;
+        (settings.UseLocalAi ? AiMode : OnlineMode).IsChecked = true;
+        UpdateMode();
         ready = true;
         bound = keys.TrySet(settings.Hotkey);
         UpdateCaps();
@@ -108,6 +110,23 @@ internal partial class HomeWindow : Window
         settings.Target = (string)TargetLanguage.SelectedValue;
         StopRecording();
         Save();
+    }
+
+    private void EngineChanged(object sender, RoutedEventArgs e)
+    {
+        if (!ready) return;
+        settings.UseLocalAi = sender == AiMode;
+        if (!settings.UseLocalAi) LocalTranslator.Shared.Unload();
+        StopRecording();
+        Save();
+        UpdateMode();
+    }
+
+    private void UpdateMode()
+    {
+        Privacy.Text = settings.UseLocalAi
+            ? (LocalTranslator.Available ? "自动判断场景 · 识别和翻译均在本机完成" : "缺少本地模型，请参阅使用说明")
+            : "本机识别，仅将文字发送至 Google 翻译";
     }
 
     private void Save() => Warn(settings.Save() ? null : "无法保存设置，本次更改只在退出前有效。");

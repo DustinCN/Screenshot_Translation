@@ -90,6 +90,31 @@
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="0"/>
     </Style>
+    <Style x:Key="Engine" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource Secondary}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Height" Value="34"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="surface" CornerRadius="7" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Teal}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="surface" Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="{StaticResource Teal}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style TargetType="ComboBoxItem">
         <Setter Property="Padding" Value="10,7"/>
         <Setter Property="Template">
