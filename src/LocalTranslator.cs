@@ -189,7 +189,7 @@ internal sealed class LocalTranslator
         token.ThrowIfCancellationRequested();
         var result = Parse(response.ToString(), scene);
         if (result.Text.Length == 0 || count >= limit)
-            throw new InvalidDataException("本地 AI 没有生成完整译文，请缩小选区重试。");
+            throw new InvalidDataException("本地 AI 没有生成完整译文，请缩短原文重试。");
         return result;
     }
 

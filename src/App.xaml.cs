@@ -66,6 +66,7 @@ public partial class App : Application
         home.Show();
         home.WindowState = WindowState.Normal;
         home.Activate();
+        home.Editor.Original.Focus();
     }
 
     private async void Capture()

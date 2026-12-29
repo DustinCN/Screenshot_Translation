@@ -39,22 +39,32 @@ internal static partial class Checks
         Check(home.Status.Text == "快捷键已就绪", "Ctrl + Alt + Q registered");
         using (var conflict = new Hotkeys())
             Check(!conflict.TrySet(Shortcut.Default), "conflict detection");
-        Check(home.AiMode.IsChecked == true && home.Privacy.Text.Contains("本机"), "offline selected");
+        Check(home.AiMode.IsChecked == true && home.Privacy.Text.Contains(LocalTranslator.Available ? "本机" : "模型"), "offline selected");
+        var editor = home.Editor;
+        Check(!editor.Original.IsReadOnly && !editor.Retry.IsEnabled && !editor.ReadOriginal.IsEnabled, "empty manual editor");
+        editor.Original.Text = "   \r\n";
+        Check(!editor.Retry.IsEnabled && !editor.SlowOriginal.IsEnabled, "ignore whitespace");
+        editor.Original.Text = "Good morning!";
+        Check(editor.Retry.IsEnabled && editor.ReadOriginal.IsEnabled && editor.SlowOriginal.IsEnabled
+            && !editor.ReadAnswer.IsEnabled, "pronunciation available before translation");
+        editor.ClearOriginal.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+        Check(editor.Original.Text == "" && !editor.ClearOriginal.IsEnabled, "clear manual input");
         Render(home, "home.png");
         home.Exiting = true;
         home.Close();
         var result = new ResultWindow("auto","zh-CN");
+        var panel = result.Panel;
+        panel.Original.Text = "Your party is full. Remove a player before entering the dungeon.";
+        panel.Answer.Text = "你的队伍已满。请移除一名玩家后再进入地下城。";
+        panel.SceneLabel.Text = "自动 · 游戏";
+        panel.ReadAnswer.IsEnabled = panel.SlowAnswer.IsEnabled = panel.CopyAnswer.IsEnabled = true;
+        panel.Retry.Content = "重新翻译";
+        panel.Feedback.Text = "选中文字可单独朗读";
         result.Status.Text = "本地 AI · 翻译完成";
-        result.SceneLabel.Text = "自动 · 游戏";
-        result.SceneButton.IsEnabled = true;
-        result.Original.Text = "Your party is full. Remove a player before entering the dungeon.";
-        result.Answer.Text = "你的队伍已满。请移除一名玩家后再进入地下城。";
-        result.Progress.Visibility = Visibility.Collapsed;
-        result.CopyAnswer.IsEnabled = result.CopyOriginal.IsEnabled = result.Retry.IsEnabled = true;
         Render(result, "result.png");
         result.Close();
         var online = new ResultWindow("auto","zh-CN",false);
-        Check(online.SceneButton.Visibility == Visibility.Collapsed && online.Status.Text.Contains("Google"), "online mode visible");
+        Check(online.Panel.SceneButton.Visibility == Visibility.Collapsed && online.Status.Text.Contains("Google"), "online mode visible");
         online.Close();
 
         using var sample = new Bitmap(860,360);

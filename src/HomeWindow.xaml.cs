@@ -33,13 +33,15 @@ internal partial class HomeWindow : Window
         ready = true;
         bound = keys.TrySet(settings.Hotkey);
         UpdateCaps();
-        if (!bound) Warn("快捷键已被占用。点击上方组合键换一个，或点击「开始截图」。");
+        Warn(bound ? null : "快捷键已被占用。点击上方组合键换一个，或点击「开始截图」。");
     }
 
     private void Warn(string? message)
     {
         Notice.Text = message;
         Notice.Visibility = message == null ? Visibility.Collapsed : Visibility.Visible;
+        // Keep the action row accessible on small displays and at high scaling.
+        Editor.Height = Math.Clamp(SystemParameters.WorkArea.Height - (message == null ? 310 : 354), 206, 308);
     }
 
     private void UpdateCaps()
@@ -82,12 +84,17 @@ internal partial class HomeWindow : Window
         UpdateCaps();
     }
 
-    private void KeyPressed(object sender, KeyEventArgs e)
+    private async void KeyPressed(object sender, KeyEventArgs e)
     {
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (!Recording)
         {
             if (key == Key.Escape && !SourceLanguage.IsDropDownOpen && !TargetLanguage.IsDropDownOpen) Hide();
+            if (key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                await Editor.Translate();
+            }
             return;
         }
         e.Handled = true;
@@ -110,6 +117,7 @@ internal partial class HomeWindow : Window
         settings.Target = (string)TargetLanguage.SelectedValue;
         StopRecording();
         Save();
+        UpdateMode();
     }
 
     private void EngineChanged(object sender, RoutedEventArgs e)
@@ -124,9 +132,10 @@ internal partial class HomeWindow : Window
 
     private void UpdateMode()
     {
+        Editor.Configure(settings.Source, settings.Target, settings.UseLocalAi);
         Privacy.Text = settings.UseLocalAi
-            ? (LocalTranslator.Available ? "自动判断场景 · 识别和翻译均在本机完成" : "缺少本地模型，请参阅使用说明")
-            : "本机识别，仅将文字发送至 Google 翻译";
+            ? (LocalTranslator.Available ? "识别、翻译和朗读均在本机完成" : "缺少本地翻译模型，仍可朗读原文")
+            : "仅翻译时向 Google 发送原文，朗读在本机完成";
     }
 
     private void Save() => Warn(settings.Save() ? null : "无法保存设置，本次更改只在退出前有效。");

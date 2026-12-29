@@ -102,10 +102,12 @@ internal static partial class Checks
                         break;
                     case 5:
                         var popup = app.Windows.OfType<ResultWindow>().FirstOrDefault();
-                        if (popup == null || popup.Progress.IsVisible) break;
-                        Console.WriteLine(popup.Status.Text + " " + popup.Original.Text + " => " + popup.Answer.Text);
-                        Check(popup.Status.Text.Contains("本地 AI") && popup.SceneButton.IsEnabled, "local mode and scene selector");
-                        Check(popup.Answer.Text.Contains('早') && popup.CopyAnswer.IsEnabled, "complete capture-to-translation flow");
+                        if (popup == null || popup.Panel.Progress.IsVisible) break;
+                        var panel = popup.Panel;
+                        Console.WriteLine(popup.Status.Text + " " + panel.Original.Text + " => " + panel.Answer.Text);
+                        Check(popup.Status.Text.Contains("本地 AI") && panel.SceneButton.IsEnabled, "local mode and scene selector");
+                        Check(panel.Answer.Text.Contains('早') && panel.CopyAnswer.IsEnabled, "complete capture-to-translation flow");
+                        Check(panel.ReadAnswer.IsEnabled && panel.SlowOriginal.IsEnabled, "pronunciation after capture");
                         popup.Close();
                         Finish();
                         break;

@@ -35,6 +35,14 @@ internal static partial class Checks
         var longText = new string('A', 1599) + "😀 日本語\n" + new string('b', 2350);
         var parts = Translator.Split(longText).ToArray();
         Check(string.Concat(parts) == longText && parts.All(p => !char.IsHighSurrogate(p[^1]) && p.Length <= 1600), "long translation segmentation");
+        Check(Speech.LanguageFor("auto", "Hello!") == "en" && Speech.LanguageFor("auto", "早上好") == "zh-CN"
+            && Speech.LanguageFor("auto", "今日はいい天気") == "ja" && Speech.LanguageFor("auto", "안녕하세요") == "ko"
+            && Speech.LanguageFor("fr", "message") == "fr", "speech language from script or user selection");
+        Check(Speech.MatchLanguage("en", ["zh-CN","en-GB"]) == "en-GB"
+            && Speech.MatchLanguage("zh-Hant", ["zh-CN","zh-TW"]) == "zh-TW"
+            && Speech.MatchLanguage("ja", ["en-GB","zh-CN"]) == null, "voice selection respects requested language");
+        if (args.Contains("speech")) { CheckSpeech().GetAwaiter().GetResult(); return; }
+        if (args.Length > 0 && args[0] is "manual" or "playback" or "online") { CheckManual(args[0]); return; }
         if (args.Contains("ai")) { LocalChecks().GetAwaiter().GetResult(); return; }
         if (args.Contains("ui")) { InspectUi(); return; }
         if (args.Contains("flow")) { CheckFlow(); return; }
